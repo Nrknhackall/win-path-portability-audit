@@ -4,7 +4,7 @@ import argparse,json,os,re,stat,sys,unicodedata
 from pathlib import Path
 from typing import Any
 INVALID=set('<>:"/\\|?*')
-DEVICES={"CON","PRN","AUX","NUL",*(f"COM{i}" for i in range(1,10)),*(f"LPT{i}" for i in range(1,10)),*(f"COM{n}" for n in "¹²³"),*(f"LPT{n}" for n in "¹²³")}
+DEVICES={"CON","CONIN$","CONOUT$","PRN","AUX","NUL",*(f"COM{i}" for i in range(1,10)),*(f"LPT{i}" for i in range(1,10)),*(f"COM{n}" for n in "¹²³"),*(f"LPT{n}" for n in "¹²³")}
 
 def _is_link_or_reparse_point(path:Path)->bool:
     if path.is_symlink(): return True

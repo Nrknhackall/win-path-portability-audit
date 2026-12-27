@@ -7,8 +7,10 @@ class PortabilityTests(unittest.TestCase):
  def setUp(self): self.tmp=tempfile.TemporaryDirectory(prefix="path portability "); self.root=Path(self.tmp.name)
  def tearDown(self): self.tmp.cleanup()
  def test_reserved_names_and_extensions(self):
-  for name in ("CON","nul.txt","COM1.log","LPT³.data"):
+  for name in ("CON","nul.txt","COM1.log","LPT³.data","CONIN$","CONOUT$","conin$.txt","conout$.log"):
    with self.subTest(name=name): self.assertIn("reserved_device_name",component_issues(name))
+  for name in ("console.txt","CONNECTION","CONOUTX"):
+   with self.subTest(name=name): self.assertNotIn("reserved_device_name",component_issues(name))
  def test_forbidden_characters_and_control(self):
   self.assertIn("forbidden_character",component_issues("bad:name")); self.assertIn("forbidden_character",component_issues("bad\x01name"))
  def test_trailing_dot_or_ascii_space(self):
