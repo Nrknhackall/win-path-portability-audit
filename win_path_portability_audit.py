@@ -1,10 +1,18 @@
 """Audit Windows filename compatibility without modifying files or following links."""
 from __future__ import annotations
-import argparse,json,os,re,sys,unicodedata
+import argparse,json,os,re,stat,sys,unicodedata
 from pathlib import Path
 from typing import Any
 INVALID=set('<>:"/\\|?*')
 DEVICES={"CON","PRN","AUX","NUL",*(f"COM{i}" for i in range(1,10)),*(f"LPT{i}" for i in range(1,10)),*(f"COM{n}" for n in "¹²³"),*(f"LPT{n}" for n in "¹²³")}
+
+def _is_link_or_reparse_point(path:Path)->bool:
+    if path.is_symlink(): return True
+    isjunction=getattr(os.path,"isjunction",None)
+    if isjunction is not None and isjunction(path): return True
+    try: attributes=path.lstat().st_file_attributes
+    except (AttributeError,OSError): return False
+    return bool(attributes & getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0x400))
 
 def component_issues(name:str)->list[str]:
     issues=[]
@@ -26,7 +34,7 @@ def collision_groups(names:list[str])->list[list[str]]:
 
 def audit(root_path:str|os.PathLike[str])->dict[str,Any]:
     root=Path(root_path)
-    if root.is_symlink() or not root.exists() or not root.is_dir(): raise ValueError("path must be an existing non-symlink directory")
+    if _is_link_or_reparse_point(root) or not root.exists() or not root.is_dir(): raise ValueError("path must be an existing directory that is not a link or reparse point")
     root=root.resolve(); issues=[]; errors=[]; files=0; directories=0; pending=[root]
     while pending:
         folder=pending.pop()
@@ -38,7 +46,7 @@ def audit(root_path:str|os.PathLike[str])->dict[str,Any]:
         for entry in entries:
             path=Path(entry.path)
             try:
-                if entry.is_symlink(): continue
+                if _is_link_or_reparse_point(path): continue
                 is_dir=entry.is_dir(follow_symlinks=False)
                 if is_dir: directories+=1; pending.append(path)
                 else: files+=1
