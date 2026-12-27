@@ -1,6 +1,6 @@
 # win-path-portability-audit
 
-Find path components under a directory that are invalid or collision-prone when moved to Windows: reserved device names (including names with extensions), forbidden characters, control characters, trailing ASCII spaces or periods, non-NFC Unicode, and names that collide under Windows-style case/trailing-dot normalization. It reports paths but never changes them. Symlinks and Windows reparse points such as directory junctions are skipped and not followed.
+Find path components under a directory that are invalid or collision-prone when moved to Windows: reserved device names (including names with extensions and spaces before the extension), forbidden characters, control characters, trailing ASCII spaces or periods, non-NFC Unicode, and names that collide under Windows-style case/trailing-dot normalization. It reports paths but never changes them. Symlinks and Windows reparse points such as directory junctions are skipped and not followed.
 
 ```powershell
 py .\win_path_portability_audit.py C:\project\assets

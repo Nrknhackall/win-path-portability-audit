@@ -20,7 +20,7 @@ def component_issues(name:str)->list[str]:
     if any(ch in INVALID or ord(ch)<32 for ch in name): issues.append("forbidden_character")
     if name.endswith((" ",".")): issues.append("trailing_space_or_dot")
     normalized=name.rstrip(" .")
-    device_base=normalized.split(".",1)[0].upper()
+    device_base=normalized.split(".",1)[0].rstrip(" .").upper()
     if device_base in DEVICES: issues.append("reserved_device_name")
     if unicodedata.normalize("NFC",name)!=name: issues.append("non_nfc_unicode")
     return issues
