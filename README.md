@@ -7,7 +7,7 @@ py .\win_path_portability_audit.py C:\project\assets
 py .\win_path_portability_audit.py C:\project\assets --format json
 ```
 
-The checks follow Microsoft's [Windows file naming rules](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file). Collision normalization is a portability heuristic and can differ from filesystem-specific Unicode comparison. This checks name components, not maximum full path length (see that separate concern with other tools). Exit codes: `0` no findings, `1` findings or incomplete scan, `2` invalid root. Requires Python 3.10+.
+The checks follow Microsoft's [Windows file naming rules](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file). The console aliases `CONIN$` and `CONOUT$` are also treated as reserved device names ([Microsoft DOS device-name reference](https://learn.microsoft.com/en-us/windows/win32/devnotes/rtlisdosdevicename_u)). Collision normalization is a portability heuristic and can differ from filesystem-specific Unicode comparison. This checks name components, not maximum full path length (see that separate concern with other tools). Exit codes: `0` no findings, `1` findings or incomplete scan, `2` invalid root. Requires Python 3.10+.
 
 Test with:
 
