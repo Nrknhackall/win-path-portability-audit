@@ -33,6 +33,25 @@ class PortabilityTests(unittest.TestCase):
   try:
    with self.assertRaises(ValueError): audit(link)
   finally: link.unlink()
+ @unittest.skipUnless(os.name=="nt","Windows junctions are only available on Windows")
+ def test_junctions_are_skipped_and_root_junction_rejected(self):
+  target=self.root.parent/(self.root.name+"-junction-target"); target.mkdir(); (target/"outside.txt").write_text("synthetic")
+  nested=self.root/"junction"; root_link=self.root.parent/(self.root.name+"-root-junction")
+  def create_junction(link):
+   command=f"New-Item -ItemType Junction -Path '{link}' -Target '{target}' -ErrorAction Stop | Out-Null"
+   result=subprocess.run(["powershell.exe","-NoProfile","-Command",command],capture_output=True,text=True)
+   if result.returncode: self.skipTest("junction creation unavailable: "+result.stderr)
+  try:
+   create_junction(nested)
+   report=audit(self.root)
+   self.assertEqual((report["files_scanned"],report["directories_scanned"]),(0,0))
+   create_junction(root_link)
+   with self.assertRaises(ValueError): audit(root_link)
+  finally:
+   if os.path.lexists(nested): nested.rmdir()
+   if os.path.lexists(root_link): root_link.rmdir()
+   if target.exists():
+    (target/"outside.txt").unlink(); target.rmdir()
  def test_read_only(self):
   path=self.root/"plain.txt"; path.write_text("untouched"); before=path.read_bytes(); audit(self.root); self.assertEqual(path.read_bytes(),before)
  def test_invalid_directory(self):
